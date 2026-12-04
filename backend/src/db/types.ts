@@ -60,6 +60,7 @@ export interface Conversation {
  * an agents-layer import.
  */
 export type UsageAgentRole =
+  | "model_router"
   | "main_solver"
   | "full_verification"
   | "step_verification"
@@ -175,6 +176,7 @@ export interface Ledger {
 }
 
 export type LedgerEntryType =
+  | "model_routing"
   | "assumption"
   | "derivation"
   | "result"
@@ -190,6 +192,7 @@ export type LedgerEntryType =
 export type LedgerEntryStatus = "pending" | "accepted" | "rejected" | "superseded";
 
 export type LedgerEntryTool =
+  | "model_router"
   | "main_solver"
   | "ledger"
   | "symbolic"
