@@ -14,6 +14,7 @@ import {
  * currently working without inspecting the ledger.
  */
 export type AgentTool =
+  | "model_router"
   | "main_solver"
   | "symbolic"
   | "numerical"
