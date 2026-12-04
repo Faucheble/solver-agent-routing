@@ -33,6 +33,7 @@ export type ReasoningEffort = NonNullable<Reasoning["effort"]> | "max";
  * the user.
  */
 export type ReasoningRole =
+  | "model_router"
   | "main_solver"
   | "full_verification"
   | "step_verification"
