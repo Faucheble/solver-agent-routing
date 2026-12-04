@@ -51,6 +51,7 @@ type Matrix<T> = Record<ReasoningSpeed, Record<ReasoningRole, T>>;
 // ======================= OPENAI =================================
 const PROVIDER_MATRIX: Matrix<LlmProvider> = {
   high: {
+    model_router: "openai",
     main_solver: "openai",
     full_verification: "openai",
     step_verification: "openai",
@@ -61,6 +62,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
     side_talk: "openai",
   },
   fast: {
+    model_router: "openai",
     main_solver: "openai",
     full_verification: "openai",
     step_verification: "openai",
@@ -74,6 +76,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
 
 const MODEL_MATRIX: Matrix<string> = {
   high: {
+    model_router: "gpt-5.6-luna",
     main_solver: "gpt-5.6-sol",
     full_verification: "gpt-5.6-sol",
     step_verification: "gpt-5.6-sol",
@@ -84,6 +87,7 @@ const MODEL_MATRIX: Matrix<string> = {
     side_talk: "gpt-6-sol",
   },
   fast: {
+    model_router: "gpt-5.6-luna",
     main_solver: "gpt-6-luna",
     full_verification: "gpt-6-luna",
     step_verification: "gpt-6-luna",
@@ -99,6 +103,7 @@ const MODEL_MATRIX: Matrix<string> = {
 
 const PROVIDER_MATRIX: Matrix<LlmProvider> = {
   high: {
+    model_router: "claude",
     main_solver: "claude",
     full_verification: "claude",
     step_verification: "claude",
@@ -109,6 +114,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
     side_talk: "openai",
   },
   fast: {
+    model_router: "claude",
     main_solver: "claude",
     full_verification: "claude",
     step_verification: "claude",
@@ -122,6 +128,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
 
 const MODEL_MATRIX: Matrix<string> = {
   high: {
+    model_router: "claude-sonnet-5-5",
     main_solver: "claude-opus-5-5",
     full_verification: "claude-opus-5-5",
     step_verification: "claude-opus-5-5",
@@ -132,6 +139,7 @@ const MODEL_MATRIX: Matrix<string> = {
     side_talk: "gpt-6-sol",
   },
   fast: {
+    model_router: "claude-sonnet-5-5",
     main_solver: "claude-sonnet-5-5",
     full_verification: "claude-sonnet-5-5",
     step_verification: "claude-sonnet-5-5",
@@ -148,6 +156,7 @@ const MODEL_MATRIX: Matrix<string> = {
 
 const PROVIDER_MATRIX: Matrix<LlmProvider> = {
   high: {
+    model_router: "gemini",
     main_solver: "gemini",
     full_verification: "gemini",
     step_verification: "gemini",
@@ -158,6 +167,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
     side_talk: "openai",
   },
   fast: {
+    model_router: "gemini",
     main_solver: "gemini",
     full_verification: "gemini",
     step_verification: "gemini",
@@ -171,6 +181,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
 
 const MODEL_MATRIX: Matrix<string> = {
   high: {
+    model_router: "gemini-3.8-flash",
     main_solver: "gemini-3.1-pro-preview",
     full_verification: "gemini-3.1-pro-preview",
     step_verification: "gemini-3.8-flash",
@@ -181,6 +192,7 @@ const MODEL_MATRIX: Matrix<string> = {
     side_talk: "gpt-6-sol",
   },
   fast: {
+    model_router: "gemini-3.8-flash",
     main_solver: "gemini-3.8-flash",
     full_verification: "gemini-3.8-flash",
     step_verification: "gemini-3.8-flash",
@@ -197,6 +209,7 @@ const MODEL_MATRIX: Matrix<string> = {
 
 const PROVIDER_MATRIX: Matrix<LlmProvider> = {
   high: {
+    model_router: "openai",
     main_solver: "huggingface",
     full_verification: "huggingface",
     step_verification: "huggingface",
@@ -207,6 +220,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
     side_talk: "openai",
   },
   fast: {
+    model_router: "openai",
     main_solver: "huggingface",
     full_verification: "huggingface",
     step_verification: "huggingface",
@@ -220,6 +234,7 @@ const PROVIDER_MATRIX: Matrix<LlmProvider> = {
 
 const MODEL_MATRIX: Matrix<string> = {
   high: {
+    model_router: "gpt-5.6-luna",
     main_solver: "deepseek-ai/DeepSeek-V4-Pro-0813:together",
     full_verification: "zai-org/GLM-5.2:together",
     step_verification: "zai-org/GLM-5.2:together",
@@ -230,6 +245,7 @@ const MODEL_MATRIX: Matrix<string> = {
     side_talk: "gpt-6-sol",
   },
   fast: {
+    model_router: "gpt-5.6-luna",
     main_solver: "deepseek-ai/DeepSeek-V4-Pro-0813:together",
     full_verification: "zai-org/GLM-5.2:together",
     step_verification: "zai-org/GLM-5.2:together",
@@ -244,6 +260,7 @@ const MODEL_MATRIX: Matrix<string> = {
 
 const EFFORT_MATRIX: Matrix<ReasoningEffort> = {
   high: {
+    model_router: "high",
     main_solver: "high",
     full_verification: "high",
     step_verification: "high",
@@ -254,6 +271,7 @@ const EFFORT_MATRIX: Matrix<ReasoningEffort> = {
     side_talk: "high",
   },
   fast: {
+    model_router: "high",
     main_solver: "high",
     full_verification: "high",
     step_verification: "high",
@@ -358,9 +376,10 @@ export function isMissingPreviousResponseError(err: unknown): boolean {
  * ambient usage context for cost tracking.
  */
 export async function createResponse(
-  options: Omit<CreateResponseOptions, "model"> & { model?: string },
+  options: Omit<CreateResponseOptions, "model"> & { model?: string; target?: Partial<LlmTarget> },
 ): Promise<Response> {
-  const target = targetFor(options.reasoningSpeed, options.reasoningRole);
+  const base = targetFor(options.reasoningSpeed, options.reasoningRole);
+  const target = { ...base, ...options.target };
   const impl = CLIENT_BY_PROVIDER[target.provider];
   const model = options.model ?? target.model;
   const response = await impl.createResponse({ ...options, model });
